@@ -15,17 +15,7 @@ Inspired by LlamaIndex's event-driven workflow patterns for [Reflection Workflow
 
 ## Architecture Diagram
 
-```mermaid
-flowchart TD
-    Start(["StartEvent (unstructured text)"]) --> Extract["extract (@step + RetryPolicy)<br/>Exponential backoff on transient errors"]
-    Extract -->|"ExtractionDone(raw_output, attempt)"| Validate["validate (@step + SchemaValidator)<br/>JSON syntax + recursive constraint rules"]
-    Validate -->|"Valid JSON & schema"| Stop(["StopEvent (validated dict)"])
-    Validate -->|"Invalid (<= max_reflection_cycles)<br/>ValidationErrorEvent(errors, raw_output, attempt)"| Extract
-    Validate -->|"Exceeds max_reflection_cycles"| BudgetErr(["WorkflowBudgetExceeded"])
-    Extract -.->|"Retries exhausted: StepFailureEvent"| CatchErr["recover_extraction_failure (@catch_error)<br/>Enforces global max_recoveries budget"]
-    CatchErr -->|"Recovery <= max_recoveries<br/>ValidationErrorEvent"| Extract
-    CatchErr -.->|"Exceeds max_recoveries"| BudgetErr
-```
+![The extraction workflow separates transient retries from schema feedback and stops at the configured budgets.](docs/architecture.svg)
 
 ## CODE MAP
 
@@ -66,7 +56,7 @@ python -m unittest discover -s tests -v
 
 ### 3. Optional Live LLM Extraction via Environment Variables
 
-By default, `create_default_extractor()` runs completely offline using `RuleBasedReflectiveExtractor`. To use a live HTTP LLM endpoint via stdlib `urllib.request`, set either OpenAI or Anthropic environment variables:
+The built-in demos use scripted responses. With `--text`, `create_default_extractor()` selects OpenAI if `OPENAI_API_KEY` is set, then Anthropic if both `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` are set. Otherwise it runs `RuleBasedReflectiveExtractor` offline. Choose one provider configuration for live extraction.
 
 ```bash
 # OpenAI Chat Completions API
