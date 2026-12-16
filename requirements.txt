@@ -1,0 +1,2 @@
+# Pure Python 3.10+ standard-library runtime (zero third-party dependencies required).
+# Uses asyncio, dataclasses, typing, json, urllib.request, and unittest from the Python stdlib.
