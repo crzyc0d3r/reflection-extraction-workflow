@@ -16,6 +16,7 @@ from .engine import (
     WorkflowContext,
 )
 from .events import (
+    ErrorHandlerSpec,
     Event,
     StartEvent,
     StepFailureEvent,
@@ -617,9 +618,22 @@ class StructuredExtractionWorkflow(Workflow):
         max_steps: int = 50,
         sleep_fn: Callable[[float], Any] | None = None,
         allow_markdown_fences: bool = True,
+        recovery_exception_types: tuple[type[BaseException], ...] | None = None,
     ) -> None:
-        if max_reflection_cycles < 0:
-            raise ValueError("max_reflection_cycles must be >= 0.")
+        if (
+            isinstance(max_reflection_cycles, bool)
+            or not isinstance(max_reflection_cycles, int)
+            or max_reflection_cycles < 0
+        ):
+            raise ValueError("max_reflection_cycles must be an integer >= 0.")
+        if recovery_exception_types is not None:
+            if not recovery_exception_types or not all(
+                isinstance(tp, type) and issubclass(tp, BaseException)
+                for tp in recovery_exception_types
+            ):
+                raise ValueError(
+                    "recovery_exception_types must be a non-empty tuple of BaseException subclasses."
+                )
 
         self.validator = SchemaValidator(
             schema,
@@ -641,6 +655,17 @@ class StructuredExtractionWorkflow(Workflow):
             sleep_fn=sleep_fn,
             step_retry_policies={"extract": default_policy},
         )
+        if recovery_exception_types is not None:
+            orig = self._error_handlers["recover_extraction_failure"]
+            self._error_handlers["recover_extraction_failure"] = ErrorHandlerSpec(
+                name=orig.name,
+                fn=orig.fn,
+                exception_types=tuple(recovery_exception_types),
+                output_types=orig.output_types,
+                steps=orig.steps,
+                accepts_context=orig.accepts_context,
+                is_method=orig.is_method,
+            )
 
     async def _invoke_extractor(self, request: ExtractionRequest) -> str:
         if hasattr(self.extractor, "extract"):
