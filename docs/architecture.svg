@@ -1,45 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="625" viewBox="0 0 960 625" role="img" aria-labelledby="title description">
   <title id="title">The extraction workflow separates transient retries from schema feedback and stops at the configured budgets.</title>
   <desc id="description">Extraction retries transient failures with exponential backoff. A schema error sends field feedback back to the extractor. A failed step can restart if the global recovery budget permits. The workflow returns a validated dictionary or stops when the relevant limit is reached.</desc>
-  <defs>
-    <style>
-      svg { --bg:#f8fafc; --frame:#cbd8e6; --fg:#152d48; --sub:#3b536b; --line:#59708b; --card:#fff; --end:#152d48; --on:#fff }
-      .green {color:#00786d} .blue {color:#2a5bc0} .amber {color:#b64d18} .violet {color:#6b51b8}
-      .neutral {color:var(--line)} .ink {color:var(--end)}
-      .page {fill:var(--bg)} .outline {stroke:var(--frame);stroke-width:2}
-      .line,.glyph {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
-      .return {stroke-dasharray:7 7}
-      .box {fill:var(--card);stroke:currentColor;stroke-opacity:.48;stroke-width:1.8}
-      .well {fill:currentColor;fill-opacity:.1}
-      text {font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-weight:650;fill:var(--fg)}
-      .main,.title,.mini {letter-spacing:-.3px} .body {font-weight:400;fill:var(--sub)}
-      .tag,.mini {fill:currentColor} .ink .box {fill:var(--end);stroke:none}
-      .ink text {fill:var(--on)} .ink .well {fill:var(--on);fill-opacity:.13} .ink use {color:var(--on)}
-      @media (prefers-color-scheme:dark) {
-        svg {--bg:#101b2a; --frame:#334960; --fg:#f1f5fc; --sub:#c0cfe2; --line:#abbfd7; --card:#1a2b41; --end:#dceaff; --on:#10213a}
-        .green {color:#5ddccb} .blue {color:#94bbff} .amber {color:#ffaf7c} .violet {color:#c2affe}
-      }
-    </style>
-    <g id="doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
-    <g id="play" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M19 14v20l15-10z"/></g>
-    <g id="search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
-    <g id="loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
-    <g id="check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
-    <g id="stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
-  </defs>
-  <rect class="page outline" x="1" y="1" width="958" height="538" rx="24"/>
-  <g class="neutral"><path d="M480 95V129" class="line"/><path d="M474 125h12l-6 10Z" fill="currentColor"/></g>
-  <g class="green"><path d="M480 227V236q0 10 -10 10H278q-10 0 -10 10V261" class="line"/><path d="M262 257h12l-6 10Z" fill="currentColor"/></g>
-  <g class="amber"><path d="M480 227V236q0 10 10 10H682q10 0 10 10V261" class="line"/><path d="M686 257h12l-6 10Z" fill="currentColor"/></g>
-  <g class="green"><path d="M268 383V417" class="line"/><path d="M262 413h12l-6 10Z" fill="currentColor"/></g>
-  <g class="amber"><path d="M268 383V392q0 10 10 10H682q10 0 10 10V417" class="line"/><path d="M686 413h12l-6 10Z" fill="currentColor"/></g>
-  <g class="amber"><path d="M692 383V417" class="line"/><path d="M686 413h12l-6 10Z" fill="currentColor"/></g>
-  <g class="amber"><path d="M70 326H48q-15 0 -15 -15V197q0 -15 15 -15H118" class="line return"/><path d="M114 176v12l11 -6Z" fill="currentColor"/><g transform="translate(33 254) rotate(-90)"><rect class="page" x="-47.4" y="-14" width="94.8" height="28" rx="10"/><text x="0" y="6" class="tag" font-size="17" >Feedback</text></g></g>
-  <g class="blue"><path d="M890 326H912q15 0 15 -15V197q0 -15 -15 -15H842" class="line return"/><path d="M846 176v12l-11 -6Z" fill="currentColor"/><g transform="translate(927 254) rotate(90)"><rect class="page" x="-42.6" y="-14" width="85.2" height="28" rx="10"/><text x="0" y="6" class="tag" font-size="17" >Recover</text></g></g>
-  <g class="ink"><rect class="box" x="162" y="26" width="636" height="68" rx="34"/><circle class="well" cx="208" cy="60" r="27"/><use xlink:href="#doc" transform="translate(191 43) scale(0.71)"/><text x="511" y="68" class="main" font-size="25" >Start with unstructured text</text></g>
-  <g class="green"><rect class="box" x="128" y="138" width="704" height="88" rx="16"/><circle class="well" cx="174" cy="182" r="27"/><use xlink:href="#play" transform="translate(157 165) scale(0.71)"/><text x="511" y="178" class="title" font-size="23" >Extract a candidate</text><text x="511" y="204" class="body" font-size="19" >Retry transient errors with exponential backoff.</text></g>
-  <g class="green"><rect class="box" x="72" y="270" width="392" height="112" rx="16"/><circle class="well" cx="118" cy="326" r="27"/><use xlink:href="#search" transform="translate(101 309) scale(0.71)"/><text x="299" y="310" class="title" font-size="23" >Validate the output</text><text x="299" y="336" class="body" font-size="19" >Report invalid fields for another</text><text x="299" y="360" class="body" font-size="17.4" >attempt within the reflection limit.</text></g>
-  <g class="amber"><rect class="box" x="496" y="270" width="392" height="112" rx="16"/><circle class="well" cx="542" cy="326" r="27"/><use xlink:href="#loop" transform="translate(525 309) scale(0.71)"/><text x="723" y="310" class="title" font-size="23" >Recover a failed step</text><text x="723" y="336" class="body" font-size="19" >After retries run out, check the</text><text x="723" y="360" class="body" font-size="19" >global recovery allowance.</text></g>
-  <g class="green"><rect class="box" x="72" y="426" width="392" height="88" rx="16"/><circle class="well" cx="118" cy="470" r="27"/><use xlink:href="#check" transform="translate(101 453) scale(0.71)"/><text x="299" y="466" class="title" font-size="23" >Valid result</text><text x="299" y="492" class="body" font-size="19" >Return the validated dictionary.</text></g>
-  <g class="amber"><rect class="box" x="496" y="426" width="392" height="88" rx="16"/><circle class="well" cx="542" cy="470" r="27"/><use xlink:href="#stop" transform="translate(525 453) scale(0.71)"/><text x="723" y="466" class="title" font-size="23" >Budget exhausted</text><text x="723" y="492" class="body" font-size="17.8" >Stop if either retry limit is reached.</text></g>
+  <style>
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f1f5fc; font-weight: 700; letter-spacing: -.3px; }
+    .hero { fill: currentColor; font-weight: 700; letter-spacing: -.6px; }
+    .detail { fill: #c0cfe2; font-weight: 400; letter-spacing: 0; }
+    .inverse { fill: #10213a; }
+    .label { fill: currentColor; font-weight: 600; letter-spacing: 0; }
+    .line,.glyph { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .return { stroke-dasharray: 8 8; }
+    .inverse.detail { fill: #253c59; }
+    .page { fill: #101b2a; } .tag {fill: currentColor;}
+  </style>
+  <rect x="1" y="1" width="958" height="623" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+  <g color="#c1d4ea"><path d="M480 95V129" class="line"/><path d="M474 125h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#57e0cb"><path d="M480 227V236q0 10 -10 10H278q-10 0 -10 10V261" class="line"/><path d="M262 257h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#ffad79"><path d="M480 227V236q0 10 10 10H682q10 0 10 10V261" class="line"/><path d="M686 257h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#57e0cb"><path d="M268 468V502" class="line"/><path d="M262 498h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#ffad79"><path d="M268 468V477q0 10 10 10H682q10 0 10 10V502" class="line"/><path d="M686 498h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#ffad79"><path d="M692 468V502" class="line"/><path d="M686 498h12l-6 10Z" fill="currentColor"/></g>
+  <g color="#ffad79"><path d="M70 368.5H48q-15 0 -15 -15V197q0 -15 15 -15H118" class="line return"/><path d="M114 176v12l11 -6Z" fill="currentColor"/><g transform="translate(33 254) rotate(-90)"><rect class="page" x="-47.4" y="-14" width="94.8" height="28" rx="10"/><text x="0" y="6" class="tag" font-size="17">Feedback</text></g></g>
+  <g color="#ffad79"><path d="M890 368.5H912q15 0 15 -15V197q0 -15 -15 -15H842" class="line return"/><path d="M846 176v12l-11 -6Z" fill="currentColor"/><g transform="translate(927 254) rotate(90)"><rect class="page" x="-42.6" y="-14" width="85.2" height="28" rx="10"/><text x="0" y="6" class="tag" font-size="17">Recover</text></g></g>
+  <g color="#dae8fa"><rect x="162" y="26" width="636" height="68" rx="34" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><g transform="translate(189 41) scale(0.950)" stroke="#12b69e" fill="none" stroke-linecap="round" stroke-width="3.7"><path d="M3 16v8m7-15v22m7-27v32m7-23v14m7-20v26m7-18v10"/></g><text x="518" y="68" class="inverse" font-size="25.7">Start with unstructured text</text></g>
+  <g color="#57e0cb"><rect x="128" y="138" width="704" height="88" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="480" y="178" class="main" font-size="23.7">Extract a candidate</text><text x="480" y="204" class="detail" font-size="19.4">Retry transient errors with exponential backoff.</text></g>
+  <g color="#57e0cb"><g transform="translate(133 375) scale(1.1250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M120 5L149 16V32Q149 57 120 75Q91 57 91 32V16Z" fill="currentColor" fill-opacity=".08" stroke-opacity=".35"/><path d="M106 37L116 47 135 26" stroke-width="4"/><path d="M40 21h39" stroke-width="4" opacity="0.65"/><path d="M161 21h39" stroke-width="4" opacity="0.65"/><path d="M19 37h60" stroke-width="4" opacity="0.65"/><path d="M161 37h60" stroke-width="4" opacity="0.65"/><path d="M51 53h28" stroke-width="4" opacity="0.65"/><path d="M161 53h28" stroke-width="4" opacity="0.65"/></g></g><text x="268" y="306" class="hero" font-size="26">Validate the output</text><text x="268" y="332" class="detail" font-size="19.4">Report invalid fields for another</text><text x="268" y="356" class="detail" font-size="17.8">attempt within the reflection limit.</text></g>
+  <g color="#ffad79"><g transform="translate(557 375) scale(1.1250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M43 41Q43 10 74 10H161M146 2l15 8-15 8M197 39Q197 70 166 70H79M94 62L79 70l15 8" stroke-width="3"/><circle cx="43" cy="40" r="10" fill="#101b2a"/><circle cx="197" cy="40" r="10" fill="#101b2a"/><circle cx="97" cy="40" r="5" fill="currentColor" stroke="none"/><circle cx="120" cy="40" r="5" fill="currentColor" stroke="none"/><circle cx="143" cy="40" r="5" fill="currentColor" stroke="none"/></g></g><text x="692" y="306" class="hero" font-size="26">Recover a failed step</text><text x="692" y="332" class="detail" font-size="19.4">After retries run out, check the</text><text x="692" y="356" class="detail" font-size="19.4">global recovery allowance.</text></g>
+  <g color="#57e0cb"><rect x="72" y="511" width="392" height="88" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="268" y="551" class="main" font-size="23.7">Valid result</text><text x="268" y="577" class="detail" font-size="19.4">Return the validated dictionary.</text></g>
+  <g color="#ffad79"><rect x="496" y="511" width="392" height="88" rx="15" fill="#35282a" stroke="#b9734e" stroke-width="1.7"/><text x="692" y="551" class="main" font-size="23.7">Budget exhausted</text><text x="692" y="577" class="detail" font-size="18.2">Stop if either retry limit is reached.</text></g>
 </svg>
