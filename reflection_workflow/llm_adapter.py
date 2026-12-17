@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import re
 from typing import Any, Callable, Sequence
@@ -329,18 +330,26 @@ class RuleBasedReflectiveExtractor:
         if spec.field_type == "array":
             return self._extract_array_from_text(text, spec)
 
-        if spec.enum is not None:
-            for candidate in spec.enum:
-                cand_str = str(candidate)
-                if re.search(rf"\b{re.escape(cand_str)}\b", text, re.IGNORECASE):
-                    return candidate
-
         pattern = re.compile(
             rf"(?:{label_group})\s*[:=]\s*([^\n,;]+)",
             re.IGNORECASE,
         )
         match = pattern.search(text)
         raw_token = match.group(1).strip() if match else None
+
+        if spec.enum is not None:
+            if raw_token is not None:
+                cleaned_tok = raw_token.strip("\"' ")
+                for candidate in spec.enum:
+                    cand_str = str(candidate)
+                    if cleaned_tok.lower() == cand_str.lower() or re.search(
+                        rf"\b{re.escape(cand_str)}\b", cleaned_tok, re.IGNORECASE
+                    ):
+                        return candidate
+            for candidate in spec.enum:
+                cand_str = str(candidate)
+                if re.search(rf"\b{re.escape(cand_str)}\b", text, re.IGNORECASE):
+                    return candidate
 
         if spec.field_type == "string":
             if raw_token:
@@ -480,13 +489,23 @@ class RuleBasedReflectiveExtractor:
     @staticmethod
     def _best_effort_parse(raw: str) -> dict[str, Any]:
         cleaned = raw.strip()
+        if cleaned.startswith("```"):
+            lines = cleaned.splitlines()
+            if lines and lines[0].strip().startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+            cleaned = "\n".join(lines).strip()
         try:
             parsed = json.loads(cleaned)
             return parsed if isinstance(parsed, dict) else {}
         except Exception:
             pass
-        # Attempt common syntax repair: strip trailing comma and close open braces
+        # Attempt common syntax repair: strip trailing comma and close open brackets/braces
         repaired = re.sub(r",\s*$", "", cleaned)
+        open_brackets = repaired.count("[") - repaired.count("]")
+        if open_brackets > 0:
+            repaired = repaired + ("]" * open_brackets)
         open_braces = repaired.count("{") - repaired.count("}")
         if open_braces > 0:
             repaired = repaired + ("}" * open_braces)
@@ -537,7 +556,11 @@ class RuleBasedReflectiveExtractor:
                 try:
                     val = int(float(str(val)))
                 except Exception:
-                    val = ref_val if isinstance(ref_val, int) else self._default_for_field(spec)
+                    val = (
+                        ref_val
+                        if isinstance(ref_val, int) and not isinstance(ref_val, bool)
+                        else self._default_for_field(spec)
+                    )
             val = int(self._clamp_number(val, ref_val, spec))
 
         elif spec.field_type == "number":
@@ -545,7 +568,21 @@ class RuleBasedReflectiveExtractor:
                 try:
                     val = float(str(val))
                 except Exception:
-                    val = ref_val if isinstance(ref_val, (int, float)) else self._default_for_field(spec)
+                    val = (
+                        ref_val
+                        if isinstance(ref_val, (int, float))
+                        and not isinstance(ref_val, bool)
+                        and math.isfinite(float(ref_val))
+                        else self._default_for_field(spec)
+                    )
+            if not math.isfinite(float(val)):
+                val = (
+                    ref_val
+                    if isinstance(ref_val, (int, float))
+                    and not isinstance(ref_val, bool)
+                    and math.isfinite(float(ref_val))
+                    else self._default_for_field(spec)
+                )
             val = float(self._clamp_number(float(val), ref_val, spec))
 
         elif spec.field_type == "string":
@@ -563,7 +600,18 @@ class RuleBasedReflectiveExtractor:
 
         elif spec.field_type == "boolean":
             if not isinstance(val, bool):
-                val = ref_val if isinstance(ref_val, bool) else bool(val)
+                if isinstance(val, str):
+                    lowered = val.strip().lower()
+                    if lowered in ("true", "yes", "1", "on", "approved", "active"):
+                        val = True
+                    elif lowered in ("false", "no", "0", "off", "rejected", "inactive"):
+                        val = False
+                    elif isinstance(ref_val, bool):
+                        val = ref_val
+                    else:
+                        val = self._default_for_field(spec)
+                else:
+                    val = ref_val if isinstance(ref_val, bool) else bool(val)
 
         elif spec.field_type == "array":
             if not isinstance(val, list):

@@ -6,6 +6,7 @@ import asyncio
 from collections import deque
 from dataclasses import dataclass, field
 import inspect
+import math
 import random
 import time
 from typing import Any, Callable, Iterable
@@ -72,16 +73,25 @@ class RetryPolicy:
             raise ValueError(
                 "RetryPolicy.exception_types must be a non-empty tuple of BaseException types."
             )
-        if self.max_attempts < 1:
-            raise ValueError("RetryPolicy.max_attempts must be >= 1.")
-        if self.base_delay < 0.0:
-            raise ValueError("RetryPolicy.base_delay must be >= 0.0.")
-        if self.multiplier <= 0.0:
-            raise ValueError("RetryPolicy.multiplier must be > 0.0.")
-        if self.max_delay < 0.0:
-            raise ValueError("RetryPolicy.max_delay must be >= 0.0.")
-        if self.jitter < 0.0:
-            raise ValueError("RetryPolicy.jitter must be >= 0.0.")
+        if isinstance(self.max_attempts, bool) or not isinstance(self.max_attempts, int) or self.max_attempts < 1:
+            raise ValueError("RetryPolicy.max_attempts must be an integer >= 1.")
+        for fname, allow_zero in (
+            ("base_delay", True),
+            ("multiplier", False),
+            ("max_delay", True),
+            ("jitter", True),
+        ):
+            val = getattr(self, fname)
+            if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+                raise ValueError(f"RetryPolicy.{fname} must be a finite number.")
+            if allow_zero and val < 0.0:
+                raise ValueError(f"RetryPolicy.{fname} must be >= 0.0.")
+            if not allow_zero and val <= 0.0:
+                raise ValueError(f"RetryPolicy.{fname} must be > 0.0.")
+        if self.jitter_seed is not None and (
+            isinstance(self.jitter_seed, bool) or not isinstance(self.jitter_seed, int)
+        ):
+            raise ValueError("RetryPolicy.jitter_seed must be an integer or None.")
         if self.jitter_mode not in ("additive", "proportional", "full"):
             raise ValueError(
                 "RetryPolicy.jitter_mode must be 'additive', 'proportional', or 'full'."
@@ -102,12 +112,15 @@ class RetryPolicy:
         rng: random.Random | None = None,
     ) -> float:
         """Compute backoff delay in seconds before 1-based retry_number."""
-        if retry_number < 1:
-            raise ValueError("retry_number must be >= 1.")
-        raw = min(
-            self.max_delay,
-            self.base_delay * (self.multiplier ** (retry_number - 1)),
-        )
+        if isinstance(retry_number, bool) or not isinstance(retry_number, int) or retry_number < 1:
+            raise ValueError("retry_number must be an integer >= 1.")
+        try:
+            scaled = self.base_delay * (self.multiplier ** (retry_number - 1))
+        except OverflowError:
+            scaled = self.max_delay
+        if not math.isfinite(scaled):
+            scaled = self.max_delay
+        raw = min(self.max_delay, scaled)
         if self.jitter_mode == "full":
             active_rng = rng if rng is not None else random.Random(self.jitter_seed)
             return round(min(self.max_delay, active_rng.uniform(0.0, raw)), 12)
@@ -315,10 +328,10 @@ class Workflow:
         sleep_fn: Callable[[float], Any] | None = None,
         step_retry_policies: dict[str, RetryPolicy | None] | None = None,
     ) -> None:
-        if max_steps < 1:
-            raise ValueError("max_steps must be >= 1.")
-        if max_recoveries < 0:
-            raise ValueError("max_recoveries must be >= 0.")
+        if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:
+            raise ValueError("max_steps must be an integer >= 1.")
+        if isinstance(max_recoveries, bool) or not isinstance(max_recoveries, int) or max_recoveries < 0:
+            raise ValueError("max_recoveries must be an integer >= 0.")
 
         self._extra_steps: dict[str, StepSpec] = {}
         self._extra_error_handlers: dict[str, ErrorHandlerSpec] = {}
